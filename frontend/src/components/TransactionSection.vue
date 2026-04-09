@@ -19,7 +19,7 @@
               </button>
             </td>
             <td rowspan="2" class="tr-btn">
-              <button @click="deleteTransaction(transaction.transaction_id)">
+              <button @click="openDeleteDialog(transaction)">
                 <img src="../assets/bin.png" alt="Delete">
               </button>
             </td>
@@ -32,12 +32,22 @@
         </table>
       </div>
     </div>
+    
+    <!-- Delete Confirmation Dialog -->
+    <ConfirmationDialog 
+      :visible="showDeleteDialog" 
+      :transaction="pendingDeleteTransaction"
+      :is-loading="isDeleting"
+      @confirm="confirmDelete"
+      @cancel="closeDeleteDialog"
+    />
   </div>
 </template>
 <script>
   import TransactionHeader from './TransactionHeader.vue';
   import AddButton from './AddButton.vue';
   import TransactionForm from './TransactionForm.vue';
+  import ConfirmationDialog from './ConfirmationDialog.vue';
   export default {
   data() {
     return {
@@ -49,7 +59,10 @@
       total: Number(0), 
       tr_id: 0,
       updating: false,
-      deleting: false
+      deleting: false,
+      showDeleteDialog: false,
+      pendingDeleteTransaction: null,
+      isDeleting: false
     };
   },
   methods: {
@@ -93,8 +106,20 @@
       this.updating = updating;
       this.fetchTransactions();
     },
-    async deleteTransaction(tr_id){
+    openDeleteDialog(transaction) {
+      this.pendingDeleteTransaction = transaction;
+      this.showDeleteDialog = true;
+    },
+    closeDeleteDialog() {
+      this.showDeleteDialog = false;
+      this.pendingDeleteTransaction = null;
+    },
+    async confirmDelete() {
+      if (!this.pendingDeleteTransaction) return;
+      
+      this.isDeleting = true;
       try {
+        const tr_id = this.pendingDeleteTransaction.transaction_id;
         const response = await fetch(`/transactions/` + tr_id, {
           method: "DELETE",
           headers: {
@@ -108,9 +133,13 @@
         
         await response.json();
         console.log("Transaction Deleted");
+        this.closeDeleteDialog();
         this.fetchTransactions();
       } catch (error) {
         console.error("Failed to delete transaction:", error.message);
+        alert('Failed to delete transaction: ' + error.message);
+      } finally {
+        this.isDeleting = false;
       }
     },
     updateData(){
@@ -134,6 +163,7 @@
     TransactionHeader,
     AddButton,
     TransactionForm,
+    ConfirmationDialog,
   },
 };
 </script>
