@@ -116,10 +116,10 @@ export default {
     async submitForm() {
       try {
         if (this.formType == 1) {
-          this.endpoint = "http://localhost:5000/transactions";
+          this.endpoint = "/transactions";
           this.apiMethod = "POST";
         } else {
-          this.endpoint = "http://localhost:5000/transactions/" + this.tr_id;
+          this.endpoint = "/transactions/" + this.tr_id;
           this.apiMethod = "PUT";
         }
 
@@ -160,7 +160,7 @@ export default {
     },
     async fetchAccounts() {
       try {
-        const response = await fetch("http://localhost:5000/accounts", {
+        const response = await fetch("/accounts", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -181,7 +181,7 @@ export default {
     },
     async fetchCategories() {
       try {
-        const response = await fetch(`http://localhost:5000/trcat/` + this.formData.trtype_id, {
+        const response = await fetch(`/trcat/` + this.formData.trtype_id, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -201,7 +201,7 @@ export default {
     },
     async fetchTransaction(){
       try {
-        const response = await fetch(`http://localhost:5000/transactions/` + this.tr_id, {
+        const response = await fetch(`/transactions/` + this.tr_id, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",

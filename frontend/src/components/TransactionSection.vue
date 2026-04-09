@@ -55,7 +55,7 @@
   methods: {
     async fetchTransactions() {
       try {
-        const response = await fetch("http://localhost:5000/transactions", {
+        const response = await fetch("/transactions", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -95,7 +95,7 @@
     },
     async deleteTransaction(tr_id){
       try {
-        const response = await fetch(`http://localhost:5000/transactions/` + tr_id, {
+        const response = await fetch(`/transactions/` + tr_id, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
