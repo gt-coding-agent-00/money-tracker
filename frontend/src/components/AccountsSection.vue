@@ -34,7 +34,7 @@
   methods: {
     async fetchAccounts() {
       try {
-        const response = await fetch("/accounts", {
+        const response = await fetch("http://localhost:5000/accounts", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",

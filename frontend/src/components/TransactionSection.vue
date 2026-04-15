@@ -68,7 +68,7 @@
   methods: {
     async fetchTransactions() {
       try {
-        const response = await fetch("/transactions", {
+        const response = await fetch("http://localhost:5000/transactions", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -120,7 +120,7 @@
       this.isDeleting = true;
       try {
         const tr_id = this.pendingDeleteTransaction.transaction_id;
-        const response = await fetch(`/transactions/` + tr_id, {
+        const response = await fetch(`http://localhost:5000/transactions/` + tr_id, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
