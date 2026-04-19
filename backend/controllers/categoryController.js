@@ -1,4 +1,5 @@
 const { Category, Transaction } = require('../models');
+const { Op } = require('sequelize');
 
 const getAllCategories = async (req, res) => {
   try {
