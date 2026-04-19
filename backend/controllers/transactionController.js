@@ -1,21 +1,32 @@
 // controllers/transactionController.js
-const { Transaction, Account, TransactionType, TransactionCategory } = require('../models');
+const { Transaction, Account, TransactionType, Category } = require('../models');
+const { Op } = require('sequelize');
 
 const addTransaction = async (req, res) => {
   try {
     var { trtype_id, from_account_id, to_account_id, trcategory_id, tr_date, amount, description } = req.body;
 
+    // Handle account IDs based on transaction type
     if (trtype_id == 1){
+      // Income: from_account_id should be 0 (None)
       from_account_id = 0;
     } else if (trtype_id == 2) {
+      // Expenses: to_account_id should be 0 (None)
       to_account_id = 0;
-    } else {
-      trcategory_id = 9;
     }
+    // For transfers (trtype_id == 3), both accounts are required and category is user-defined
+    
     console.log(trtype_id, from_account_id, to_account_id, trcategory_id, tr_date, amount, description)
-    // Basic validation (You should add more robust validation as needed)
+    
+    // Basic validation
     if (!trtype_id || !trcategory_id || !tr_date || !amount) {
       return res.status(400).json({ error: 'Missing required fields' });
+    }
+    
+    // Validate that category exists
+    const category = await Category.findByPk(trcategory_id);
+    if (!category || !category.is_active) {
+      return res.status(400).json({ error: 'Invalid category' });
     }
     
     // Create the new transaction
@@ -29,11 +40,15 @@ const addTransaction = async (req, res) => {
       description,
     });
 
+    // Update account balances
     if (trtype_id == 1){
+      // Income: add to to_account
       await Account.increment('balance', { by: amount, where: { account_id: to_account_id } });
     } else if (trtype_id == 2) {
+      // Expenses: subtract from from_account
       await Account.decrement('balance', { by: amount, where: { account_id: from_account_id } });
-    } else {
+    } else if (trtype_id == 3) {
+      // Transfer: move between accounts
       if (from_account_id !== to_account_id) {
         await Account.increment('balance', { by: amount, where: { account_id: to_account_id } });
         await Account.decrement('balance', { by: amount, where: { account_id: from_account_id } });
@@ -52,13 +67,26 @@ const updateTransaction = async (req, res) => {
     const transactionId = req.params.id; 
     const { trtype_id, from_account_id, to_account_id, trcategory_id, tr_date, amount, description } = req.body;
 
+    // Validate that category exists
+    const category = await Category.findByPk(trcategory_id);
+    if (!category || !category.is_active) {
+      return res.status(400).json({ error: 'Invalid category' });
+    }
+
+    // Handle account IDs based on transaction type
+    if (trtype_id == 1){
+      from_account_id = 0;
+    } else if (trtype_id == 2) {
+      to_account_id = 0;
+    }
+
     // Find the transaction to update
     const transaction = await Transaction.findByPk(transactionId, {
       include: [
         { model: TransactionType, as: 'type' }, 
         { model: Account, as: 'fromAccount' },
         { model: Account, as: 'toAccount' },
-        { model: TransactionCategory, as: 'category' },
+        { model: Category, as: 'category' },
       ],
     });
     if (!transaction) {
@@ -68,19 +96,27 @@ const updateTransaction = async (req, res) => {
     const fromAccountId = transaction.fromAccount.account_id;
     const toAccountId = transaction.toAccount.account_id;
     const oldAmount = transaction.amount;
+    const oldTrtypeId = transaction.type.trtype_id;
 
-    if (trtype_id == 1){
-      await Account.decrement('balance', { by: oldAmount, where: { account_id: toAccountId } });//rollback
-      await Account.increment('balance', { by: amount, where: { account_id: to_account_id } });
-    } else if (trtype_id == 2) {
-      await Account.increment('balance', { by: oldAmount, where: { account_id: fromAccountId } });//rollback
-      await Account.decrement('balance', { by: amount, where: { account_id: from_account_id } });
-    } else {
-      if (from_account_id !== to_account_id) {
-        //rollback
+    // Rollback old transaction and apply new one
+    if (oldTrtypeId == 1){
+      await Account.decrement('balance', { by: oldAmount, where: { account_id: toAccountId } });
+    } else if (oldTrtypeId == 2) {
+      await Account.increment('balance', { by: oldAmount, where: { account_id: fromAccountId } });
+    } else if (oldTrtypeId == 3) {
+      if (fromAccountId !== toAccountId) {
         await Account.increment('balance', { by: oldAmount, where: { account_id: fromAccountId } });
         await Account.decrement('balance', { by: oldAmount, where: { account_id: toAccountId } });
-        //update
+      }
+    }
+
+    // Apply new transaction
+    if (trtype_id == 1){
+      await Account.increment('balance', { by: amount, where: { account_id: to_account_id } });
+    } else if (trtype_id == 2) {
+      await Account.decrement('balance', { by: amount, where: { account_id: from_account_id } });
+    } else if (trtype_id == 3) {
+      if (from_account_id !== to_account_id) {
         await Account.increment('balance', { by: amount, where: { account_id: to_account_id } });
         await Account.decrement('balance', { by: amount, where: { account_id: from_account_id } });
       }
@@ -113,7 +149,7 @@ const deleteTransaction = async (req, res) => {
         { model: TransactionType, as: 'type' }, 
         { model: Account, as: 'fromAccount' },
         { model: Account, as: 'toAccount' },
-        { model: TransactionCategory, as: 'category' },
+        { model: Category, as: 'category' },
       ],
     });
     if (!transaction) {
@@ -149,7 +185,7 @@ const getAllTransactions = async (req, res) => {
         { model: TransactionType, as: 'type' }, 
         { model: Account, as: 'fromAccount' },
         { model: Account, as: 'toAccount' },
-        { model: TransactionCategory, as: 'category' },
+        { model: Category, as: 'category' },
       ],
     });
 
@@ -169,7 +205,7 @@ const getSingleTransaction = async (req, res) => {
         { model: TransactionType, as: 'type' }, 
         { model: Account, as: 'fromAccount' },
         { model: Account, as: 'toAccount' },
-        { model: TransactionCategory, as: 'category' },
+        { model: Category, as: 'category' },
       ],
     });
 

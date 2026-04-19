@@ -32,7 +32,7 @@
           <label for="category">Category:</label>
           <select id="category" v-model="formData.trcategory_id" required>
             <option value="">Select a category</option>
-            <option v-for="cat in categories" :key="cat.trcategory_id" :value="cat.trcategory_id">{{ cat.category }}</option>
+            <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
           </select>
         </div>
 
@@ -181,7 +181,9 @@ export default {
     },
     async fetchCategories() {
       try {
-        const response = await fetch(`http://localhost:5000/trcat/` + this.formData.trtype_id, {
+        // For now, fetch all categories regardless of transaction type
+        // In a future enhancement, we could filter by transaction type
+        const response = await fetch(`http://localhost:5000/categories`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -216,7 +218,7 @@ export default {
         this.formData.trtype_id = data.type.trtype_id;
         this.formData.from_account_id = data.fromAccount.account_id;
         this.formData.to_account_id = data.toAccount.account_id;
-        this.formData.trcategory_id = data.category.trcategory_id;
+        this.formData.trcategory_id = data.category.id;
         this.formData.tr_date = data.tr_date.split("T")[0];
         this.formData.amount = data.amount;
         this.formData.description = data.description;
