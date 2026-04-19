@@ -6,6 +6,7 @@
         <h2>Money Tracker</h2>
         <button @click="navigate('Transaction')">Transaction</button>
         <button @click="navigate('Accounts')">Accounts</button>
+        <button @click="navigate('Settings')">Settings</button>
       </div>
 
       <!-- Main Content -->
@@ -24,6 +25,7 @@
 // Import components for each page
 import TransactionSection from './components/TransactionSection.vue';
 import AccountsSection from './components/AccountsSection.vue';
+import SettingsSection from './components/SettingsSection.vue';
 
 export default {
   data() {
@@ -41,6 +43,7 @@ export default {
   components: {
     TransactionSection,
     AccountsSection,
+    SettingsSection,
   },
 };
 </script>

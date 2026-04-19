@@ -6,6 +6,22 @@ module.exports = (sequelize, DataTypes) => {
       autoIncrement: true,
       primaryKey: true,
     },
+    trtype_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    from_account_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    to_account_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    trcategory_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
     tr_date: {
       type: DataTypes.DATE,
       allowNull: false,
@@ -26,7 +42,7 @@ module.exports = (sequelize, DataTypes) => {
     Transaction.belongsTo(models.TransactionType, { foreignKey: 'trtype_id', as: 'type' });
     Transaction.belongsTo(models.Account, { foreignKey: 'from_account_id', as: 'fromAccount' });
     Transaction.belongsTo(models.Account, { foreignKey: 'to_account_id', as: 'toAccount' });
-    Transaction.belongsTo(models.TransactionCategory, { foreignKey: 'trcategory_id', as: 'category' });
+    Transaction.belongsTo(models.Category, { foreignKey: 'trcategory_id', as: 'category' });
   };
 
   return Transaction;

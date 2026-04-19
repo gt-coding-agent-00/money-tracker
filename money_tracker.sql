@@ -120,6 +120,36 @@ INSERT INTO `transaction_type` (`trtype_id`, `type`) VALUES
 (2, 'Expenses'),
 (3, 'Transfer');
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `categories`
+--
+
+CREATE TABLE `categories` (
+  `id` int(11) NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `created_at` datetime DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `is_active` tinyint(1) DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+--
+-- Dumping data for table `categories`
+--
+
+-- Migrate existing transaction categories to new categories table
+INSERT INTO `categories` (`id`, `name`) VALUES
+(1, 'Salary'),
+(2, 'Allowance'),
+(3, 'Investment'),
+(4, 'Others'),
+(5, 'Foods'),
+(6, 'Groceries'),
+(7, 'Utilities'),
+(8, 'Entertainment'),
+(9, 'Account Transfer');
+
 --
 -- Indexes for dumped tables
 --
@@ -154,6 +184,13 @@ ALTER TABLE `transaction_type`
   ADD PRIMARY KEY (`trtype_id`);
 
 --
+-- Indexes for table `categories`
+--
+ALTER TABLE `categories`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `name_unique` (`name`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -182,6 +219,12 @@ ALTER TABLE `transaction_type`
   MODIFY `trtype_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT for table `categories`
+--
+ALTER TABLE `categories`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
 -- Constraints for dumped tables
 --
 
@@ -192,7 +235,7 @@ ALTER TABLE `transaction`
   ADD CONSTRAINT `transaction_ibfk_1` FOREIGN KEY (`trtype_id`) REFERENCES `transaction_type` (`trtype_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `transaction_ibfk_2` FOREIGN KEY (`from_account_id`) REFERENCES `accounts` (`account_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `transaction_ibfk_3` FOREIGN KEY (`to_account_id`) REFERENCES `accounts` (`account_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `transaction_ibfk_4` FOREIGN KEY (`trcategory_id`) REFERENCES `transaction_category` (`trcategory_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `transaction_ibfk_4` FOREIGN KEY (`trcategory_id`) REFERENCES `categories` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `transaction_category`

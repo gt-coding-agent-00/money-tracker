@@ -181,7 +181,9 @@ export default {
     },
     async fetchCategories() {
       try {
-        const response = await fetch(`http://localhost:5000/trcat/` + this.formData.trtype_id, {
+        // For now, fetch all categories regardless of transaction type
+        // In a future enhancement, we could filter by transaction type
+        const response = await fetch(`http://localhost:5000/categories`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
